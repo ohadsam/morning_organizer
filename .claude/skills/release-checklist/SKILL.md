@@ -63,6 +63,14 @@ No Android SDK in the sandbox (`dl.google.com` blocked), so Kotlin is only compi
 ## 8. Ship
 Commit on the working branch, push, wait for **web** + **android** green. On `main` the *release* job publishes `morning-organizer.apk` as the latest release and `pages.yml` deploys the PWA - verify both (release exists with the APK asset; Pages URL serves the new `version.json`). Don't claim "done" before that.
 
+## Store - update "OS APPs and Downs" (every shipped version)
+The owner's app store (repo `ohadsam/os_app_store`, https://ohadsam.github.io/os_app_store/) must always show this app's latest version.
+1. After the release is live (APK release / Pages deployed), find the app's entry in `web/data/apps.json` (its `source` block says which file here holds the version).
+2. Preferred: trigger the store's sync - GitHub Actions -> "Sync catalog" -> Run workflow in `ohadsam/os_app_store` (or `mcp__github__actions_run_trigger` workflow `sync-catalog.yml`). It reads this repo's version + CHANGELOG and updates version, update date and what's-new.
+3. If this session can write to the store repo instead: edit the entry (`version`, `updated`, `whatsNew` he + en, `links` if the APK name/URL changed, new `shots`), run `npm test` there, push to `main`.
+4. If the change is user-visible, re-capture screenshots (`web/art/shots/<id>/`) from this app's e2e/journey images.
+5. A changed APK file name, package id, min Android, platforms or install flow also changes the entry (`links.apk`, `apk.*`, `platforms`). Say in the report that the store was updated (or why not).
+
 ## Known limitations (don't re-report as new)
 - A routine is visible to everyone unless its `owners` list names people (the UI lists only the active person's routines; alarms still ring on the device for all); history, stars, badges, streak, level and parent links are per profile. Child alerts reach the parent only over a live link (WebRTC / Bluetooth) while the parent app is open - there is no server to hold them.
 - Built-in animated characters replace third-party GIFs on purpose (licensing, offline, size); users can add their own GIF (≤160 KB, never shared).

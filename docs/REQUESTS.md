@@ -131,3 +131,4 @@ Status: ✅ shipped (version) · 🟡 partly (what is missing) · ⛔ not possib
 | O3 ✅ 1.48.0 | Leave-time sounds by method (done); first-calm achievement (done) | Silhouettes in reports/stats/widgets: emoji kept on purpose. |
 | O16 | Task silhouettes in statistics and reports (1.49.0); widgets/notifications show routines so keep emoji; text report/PDF stay emoji | Done. |
 | O17 | Android Settings: "Check for a new version" + download (1.50.0, INTERNET permission added for it only) | Shipped; the real request/download not verified on a device. |
+| O18 | (owner, 2026-12-05) "Move to a new phone" (Bluetooth or similar) carrying everything learned and saved (1.51.0) | Done: one backup file through the share sheet + existing Import backup. Journal stays on the old phone. Real two-phone hand-off not verified here. |

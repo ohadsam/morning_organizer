@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.51.0
+- **Move to a new phone** (Settings -> "Move data between the app and the website"): a primary button "Send to the new phone" (`sendToNewPhone()` in `ui/backup.js`). Android app: `NativeBridge.shareBackup` -> `MainActivity.shareBackupFile` writes `cache/migrate/<name>.json` (FileProvider path `migrate/`, size cap like `saveFile`) and opens the system share sheet. Browser: Web Share with a file where supported, else the existing download. The new phone uses the existing "Import backup" (file picker, merge or replace). No new permission; nothing is sent unless the person picks a target.
+- Carried: routines, history, feelings, avatars, library, retros, settings (everything `store.exportAll()` has). Not carried: the private journal and its voice notes (locked per profile), which stay on the old phone - said in the hint.
+- Verified: unit + e2e below. Not verified here: the Kotlin (CI compiles it) and the real two-phone hand-off.
+
 ## 1.50.0
 - **Check for a new version** (Android app, Settings → The app): `NativeBridge.checkUpdate()` -> `MainActivity.checkForUpdate()` -> `UpdateCheck.fetch` (one `HttpsURLConnection` GET of GitHub's `releases/latest`, 8 s timeouts, no redirects, answer capped at 512 KB, a generic `User-Agent`), the answer returns as a `{type:'update'}` event that `appUpdate.js` (`interpretUpdate`) reads strictly. `UpdateMath` (pure, `UpdateMathTest`) compares the installed version with the release title ("v1.50.0 (build 340)"); the same version in a newer build is not "new". "Download the new version" calls `openUpdate()`, which opens only an `https://github.com/ohadsam/morning_organizer/releases/download/.../morning-organizer.apk` address taken from the last check (never one passed by the page) in the browser; installing it is Android's own step.
 - **New `INTERNET` permission** (the app made no network request before): used only by this button. `usesCleartextTraffic` stays false. Documented in `ARCHITECTURE.md`; the in-app What's new says so.

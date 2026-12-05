@@ -20,7 +20,7 @@ import { applyA11y, FONT_SCALES } from '../a11y.js';
 import { requestGate } from './gate.js';
 import { avatarNode, openAvatarPicker, openProfiles, openProfileEditor, avatarLevel } from './avatar.js';
 import { openMyAvatars } from './avatarLibrary.js';
-import { saveBackupFile, copySyncCode, sendSyncCode, openBackupImport } from './backup.js';
+import { saveBackupFile, copySyncCode, sendSyncCode, sendToNewPhone, openBackupImport } from './backup.js';
 import { getLang } from '../i18n.js';
 import { APK_URL } from '../config.js';
 import { interpretUpdate } from '../appUpdate.js';
@@ -222,6 +222,8 @@ export function renderSettings(root, version, focusKey = '') {
         toggle(t('keepAwake'), '', st.keepAwake, (v) => set({ keepAwake: v })),
         toggle(t('keepAwakeApp'), t('keepAwakeAppHint'), st.keepAwakeApp, (v) => { setAwake('app', v); set({ keepAwakeApp: v }); })),
       group('sync', t('syncTitle'), false, h('p', { class: 'note' }, t('syncHint')),
+        h('p', { class: 'note' }, t('moveHint')),
+        h('div', { class: 'toolbar wrap' }, h('button', { class: 'btn primary', type: 'button', onclick: sendToNewPhone }, icon('share', 18), t('moveSend'))),
         h('div', { class: 'toolbar wrap' },
           h('button', { class: 'btn', type: 'button', onclick: saveBackupFile }, icon('download', 18), t('exportFile')),
           h('button', { class: 'btn', type: 'button', onclick: copySyncCode }, icon('copy', 18), t('exportCode')),

@@ -16,6 +16,17 @@ export function saveBackupFile() {
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); toast(t('savedFile'));
 }
+/** "Move to a new phone": the whole backup as one file through the system share sheet (Bluetooth, Nearby Share, WhatsApp, Drive); a plain download where sharing files is not available. */
+export async function sendToNewPhone() {
+  try { localStorage.setItem('mo.lastBackup', String(Date.now())); } catch { /* blocked */ }
+  const json = S.exportAll(), name = `sonrise-backup-${stamp()}.json`;
+  if (native.available) { native.shareBackup(name, json); return; }
+  try {
+    const file = new File([json], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: t('appName') }); return; }
+  } catch (e) { if (e?.name === 'AbortError') return; }
+  saveBackupFile();
+}
 export async function copySyncCode() {
   try { localStorage.setItem('mo.lastBackup', String(Date.now())); } catch { /* blocked */ }
   const code = await packBackup(S.exportAll());

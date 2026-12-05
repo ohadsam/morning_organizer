@@ -186,6 +186,18 @@ await step('voice: encouragement is spoken with the chosen voice style and the p
   assert.deepEqual(errors, []);
 });
 
+await step('move to a new phone: one backup file goes to the share sheet, and imports on the other device', async () => {
+  const a = await newPage();
+  await a.page.addInitScript(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = async (d) => { window.__shared = { name: d.files[0].name, text: await d.files[0].text() }; }; });
+  await a.page.goto(base + '#/settings'); await a.page.reload(); await a.page.waitForSelector('h1');
+  await a.page.click('button:has-text("Send to the new phone")'); await a.page.waitForFunction(() => window.__shared);
+  const shared = await a.page.evaluate(() => window.__shared);
+  assert.match(shared.name, /^sonrise-backup-\d{4}-\d{2}-\d{2}\.json$/); assert.equal(JSON.parse(shared.text).app, 'morning-organizer');
+  const b = await newPage(); await b.page.goto(base + '#/settings'); await b.page.waitForSelector('h1');
+  await b.page.click('text=Import backup'); await b.page.fill('dialog textarea', shared.text); await b.page.click('dialog footer button');
+  await b.page.waitForSelector('.toast'); assert.ok(!(await b.page.locator('dialog .err').count()), 'the shared file is a valid backup');
+});
+
 await step('manual sync: export a sync code on one "device", import (merge) on another, then replace; settings come along', async () => {
   const a = await newPage(); await a.ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   await a.page.goto(base + '#/settings'); await a.page.waitForSelector('h1');

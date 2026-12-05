@@ -191,6 +191,18 @@ class MainActivity : ComponentActivity() {
         runOnUiThread { runCatching { startActivity(Intent.createChooser(send, null)) } }
     }
 
+    /** The backup file for "move to a new phone": written to app-private cache and offered through the share sheet (Bluetooth, Nearby Share, WhatsApp, Drive). Nothing is sent unless the person picks a target. */
+    fun shareBackupFile(name: String, text: String) {
+        val dir = File(cacheDir, "migrate").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val safe = name.replace(Regex("[^\\p{L}\\p{N}._-]"), "_").let { if (it.endsWith(".json", true)) it else "$it.json" }
+        val file = File(dir, safe).also { it.writeText(text, Charsets.UTF_8) }
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+        val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = ClipData.newRawUri("", uri) }
+        runOnUiThread { runCatching { startActivity(Intent.createChooser(send, null)) } }
+    }
+
     fun armNfcWrite(text: String?) { nfcWriteText = text }
 
     fun saveTextFile(name: String, text: String) { pendingSave = text; saveMime = if (name.endsWith(".csv", ignoreCase = true)) "text/csv" else if (name.endsWith(".html", ignoreCase = true)) "text/html" else "application/json"; runOnUiThread { createDoc.launch(name) } }

@@ -94,6 +94,8 @@ class NativeBridge(private val activity: MainActivity) {
     }
 
     /** Opens the system "save as" picker and writes the text to the chosen file (WebView cannot download blobs itself). */
+    /** "Move to a new phone": the backup JSON goes to the system share sheet as a file (same size cap as saveFile). */
+    @JavascriptInterface fun shareBackup(name: String, text: String) { if (text.length <= MAX_FILE) activity.shareBackupFile(name.take(80).ifBlank { "backup.json" }, text) }
     @JavascriptInterface fun saveFile(name: String, text: String) { if (text.length <= MAX_FILE) activity.saveTextFile(name.take(80).ifBlank { "backup.json" }, text) }
 
     // ── phone-to-phone NFC (card emulation + reader mode, see NfcApdu) ──

@@ -28,6 +28,8 @@ export const native = {
   /** Opens the system share sheet (Bluetooth, Nearby Share, WhatsApp...). */
   share: (title, text) => call('share', title, text),
   /** Opens the system "save as" picker and writes `text` to the chosen file. Result arrives as a {type:'saved'} event. */
+  /** "Move to a new phone": shares the backup JSON as a file through the system share sheet. */
+  shareBackup: (name, text) => call('shareBackup', name, text),
   saveFile: (name, text) => call('saveFile', name, text),
   btStatus: () => call('btStatus') || 'none',
   btPaired: () => { try { return JSON.parse(call('btPaired') || '[]'); } catch { return []; } },
